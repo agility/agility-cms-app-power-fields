@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@agility/app-sdk@2.6.0-beta.1":
-  version "2.6.0-beta.1"
-  resolved "https://registry.npmjs.org/@agility/app-sdk/-/app-sdk-2.6.0-beta.1.tgz#687ff3a28384a26dfba058f81b2eef8379bda1d9"
-  integrity sha512-1pC3U9Q6kxApROqSP2t3WgUL41Pyvx+cmQMzEp7X9VRjua8xo3qT49HxLBPU4vP1Ry0QdkV1Bo/UCuQAMYwLQQ==
+"@agility/app-sdk@2.6.0":
+  version "2.6.0"
+  resolved "https://registry.npmjs.org/@agility/app-sdk/-/app-sdk-2.6.0.tgz#610679b4d45d00ed46ef8e8f49d4d45667d708b3"
+  integrity sha512-73w5/m7qVYH67VKoFR7HM7ytnjXVwv7h1ysMSBB/HzMRdPSGtvn2Y3UsgWik896HGoYS2TEWLODtyQTnYA8a9g==
 
 "@agility/content-fetch@^1.1.5":
   version "1.1.5"

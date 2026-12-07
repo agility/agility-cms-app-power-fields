@@ -12,7 +12,7 @@
 		"node": ">=20.0.0 "
 	},
 	"dependencies": {
-		"@agility/app-sdk": "2.6.0-beta.1",
+		"@agility/app-sdk": "2.6.0",
 		"@agility/content-fetch": "^1.1.5",
 		"@agility/content-management": "^0.5.0",
 		"@agility/management-sdk": "^0.1.15",
