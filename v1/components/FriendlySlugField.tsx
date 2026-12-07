@@ -105,7 +105,7 @@ const FriendlyURLField = () => {
 
 	useEffect(() => {
 		if (hasBeenSaved) {
-			setCTAIcon("RefreshIcon");
+			setCTAIcon("IconRefresh"); // a Tabler name: Plenum 2.8 draws no Heroicons, so a Heroicons name shows nothing
 			setCTALabel("Re-Generate Slug");
 			if (width < 400) {
 				setCTALabel(undefined);
