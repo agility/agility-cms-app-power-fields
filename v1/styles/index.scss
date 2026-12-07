@@ -14,3 +14,167 @@ body {
 .codex-editor__redactor {
   padding-bottom: 0 !important;
 }
+/*
+ * Dark mode (PROD-3556). App SDK 2.6+ puts data-mode="dark" on <html> when the Manager App is dark, and Plenum 2.8
+ * darkens its own components and the page. The two third-party editors below draw their own light colours, so they
+ * get the Manager App's dark palette here: surface #18191C, raised #23252A, text #EEF0F2, secondary #A3A8B1,
+ * dividers #303237, control borders #70747C, blue text #8FB2FB, selection #213868. Light mode is untouched.
+ */
+[data-mode="dark"] {
+	// EditorJS (Block Editor): it keeps most colours in variables
+	.codex-editor,
+	.ce-popover,
+	.tc-wrap {
+		--color-background: #23252a;
+		--color-background-item-hover: #2c2e34;
+		--color-background-item-focus: rgba(92, 141, 248, 0.16);
+		--color-background-icon-active: rgba(92, 141, 248, 0.16);
+		--color-border: #3a3c42;
+		--color-border-icon: #3a3c42;
+		--color-border-icon-disabled: #303237;
+		--color-line-gray: #303237;
+		--color-shadow: rgba(0, 0, 0, 0.5);
+		--color-text-primary: #eef0f2;
+		--color-text-secondary: #a3a8b1;
+		--color-text-icon-active: #8fb2fb;
+		--color-active-icon: #8fb2fb;
+		--bg-light: #2c2e34;
+	}
+	.codex-editor {
+		color: #eef0f2;
+	}
+	.ce-toolbar__plus,
+	.ce-toolbar__settings-btn,
+	.ce-inline-toolbar,
+	.ce-conversion-toolbar,
+	.ce-inline-tool-input {
+		background-color: #23252a;
+		border-color: #3a3c42;
+		color: #eef0f2;
+	}
+	.ce-toolbar__plus:hover,
+	.ce-toolbar__settings-btn:hover,
+	.ce-inline-tool:hover,
+	.ce-inline-toolbar__dropdown:hover,
+	.ce-conversion-tool:hover {
+		background-color: #2c2e34;
+	}
+	.ce-popover-item__icon,
+	.ce-conversion-tool__icon {
+		background: #18191c;
+		color: #eef0f2;
+	}
+	.ce-block--selected .ce-block__content,
+	.ce-block--focused .ce-block__content::selection {
+		background: #213868;
+	}
+	.cdx-input,
+	.cdx-search-field,
+	.ce-code__textarea,
+	.ce-rawtool__textarea {
+		background: #18191c;
+		border-color: #70747c;
+		color: #eef0f2;
+	}
+	.cdx-input[data-placeholder]::before,
+	.cdx-quote__caption[data-placeholder]::before {
+		color: #8b9099;
+	}
+	.tc-toolbox__toggler,
+	.tc-popover {
+		background: #23252a;
+		color: #eef0f2;
+	}
+	.tc-cell--selected,
+	.tc-add-row:hover,
+	.tc-add-column:hover {
+		background: #2c2e34;
+	}
+	.cdx-warning::before {
+		filter: invert(1);
+	}
+	.image-tool__image,
+	.embed-tool__preloader {
+		background-color: #23252a;
+	}
+	::selection {
+		background: #213868;
+	}
+
+	// EasyMDE (Markdown): CodeMirror, the toolbar, the preview and the status bar
+	.EasyMDEContainer .CodeMirror,
+	.CodeMirror,
+	.CodeMirror-fullscreen,
+	.editor-toolbar.fullscreen {
+		background: #18191c;
+		color: #eef0f2;
+		border-color: #70747c;
+	}
+	.CodeMirror-cursor {
+		border-left-color: #eef0f2;
+	}
+	.CodeMirror-selected,
+	.EasyMDEContainer .CodeMirror-focused .CodeMirror-selected,
+	.CodeMirror-focused .CodeMirror-selected,
+	.CodeMirror-line::selection,
+	.CodeMirror-line > span::selection,
+	.CodeMirror-line > span > span::selection {
+		background: #213868;
+	}
+	.CodeMirror-gutters {
+		background: #1d1e21;
+		border-color: #303237;
+	}
+	.CodeMirror-linenumber,
+	.cm-comment,
+	.cm-formatting {
+		color: #a3a8b1;
+	}
+	.cm-link,
+	.cm-url {
+		color: #8fb2fb;
+	}
+	.CodeMirror-placeholder {
+		color: #8b9099 !important;
+	}
+	.editor-toolbar {
+		border-color: #70747c;
+		background: #18191c;
+	}
+	.editor-toolbar button,
+	.editor-toolbar button i {
+		color: #eef0f2;
+	}
+	.editor-toolbar button.active,
+	.editor-toolbar button:hover {
+		background: #2c2e34;
+		border-color: #70747c;
+	}
+	.editor-toolbar i.separator {
+		border-left-color: #3a3c42;
+		border-right-color: transparent;
+	}
+	.editor-toolbar.fullscreen::before,
+	.editor-toolbar.fullscreen::after {
+		background: none;
+	}
+	.editor-preview,
+	.editor-preview-side {
+		background: #1d1e21;
+		color: #eef0f2;
+		border-color: #303237;
+	}
+	.editor-preview pre {
+		background: #23252a;
+	}
+	.editor-preview table td,
+	.editor-preview table th {
+		border-color: #3a3c42;
+	}
+	.editor-statusbar {
+		color: #a3a8b1;
+	}
+	.easymde-dropdown-content {
+		background-color: #23252a;
+	}
+}

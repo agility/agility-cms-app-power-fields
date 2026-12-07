@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // dark: follows the Manager App (App SDK 2.6 sets data-mode="dark" on <html>), not the OS
+  darkMode: ['class', '[data-mode="dark"]'],
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./pages/**/*.{js,ts,jsx,tsx}",
