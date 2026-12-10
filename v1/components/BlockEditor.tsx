@@ -168,7 +168,7 @@ const BlockEditor = ({ configuration }: { configuration: any }) => {
 				onBlur={() => {
 					handleFieldFocusEvent({ eventName: FOCUS_EVENTS.BLUR })
 				}}
-				className="prose mx-20 min-h-[400px] pb-14 pt-2"
+				className="prose mx-20 min-h-[400px] pb-14 pt-2 dark:prose-invert"
 				id="editor-elem"
 				ref={blockRef}
 			></div>
