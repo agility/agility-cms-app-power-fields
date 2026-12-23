@@ -4,61 +4,81 @@ import * as index from "@agility/management-sdk"
 import fs from "fs"
 import sizeOf from "image-size"
 import FormData from "form-data"
-import { getNewFileName } from "../../../utils/imageUtils"
 import multiparty from "multiparty"
+import { getNewFileName } from "../../../utils/imageUtils"
+import { AccessError, credentialsFromRequest, mediaFolder, verifyInstanceAccess } from "../../../utils/server/instanceAccess"
 
-const middleware = nextConnect()
+const MAX_FILE_BYTES = 25 * 1024 * 1024
 
-/**
- * This middleware is used to parse the data passed from the client side.
- * If a file is being passed it temporarily uploads the file, and passes the file data to the next handler
- */
-middleware.use(async (req: any, res: any, next: any) => {
-	const form = new multiparty.Form()
-
-	await form.parse(req, function (err: any, fields: any, files: any) {
-		// fields are whatever additional request data is passed, and files is w.e. files being uploaded
-		req.body = fields
-		req.files = files
-		next()
-	})
-})
-
-const handler = nextConnect()
-
-handler.use(middleware)
-
-interface NextApiRequestExtended extends NextApiRequest {
-	files: any
+interface ParsedForm {
+	fields: Record<string, string[] | undefined>
+	files: Record<string, { path: string; originalFilename: string }[] | undefined>
 }
 
-handler.post(async (req: NextApiRequestExtended, res: NextApiResponse) => {
-	const token = req.body.token[0]
-	const assetFolder = req.body.assetFolder[0]
-	const guid = req.body.guid[0]
+/** Reads the multipart body. Any file in it is written to a temp path. */
+function parseForm(req: NextApiRequest): Promise<ParsedForm> {
+	return new Promise((resolve, reject) => {
+		const form = new multiparty.Form({ maxFilesSize: MAX_FILE_BYTES, maxFields: 20 })
+		form.parse(req, (err: any, fields: any, files: any) => {
+			if (err) reject(new AccessError("The upload could not be read.", 400))
+			else resolve({ fields: fields ?? {}, files: files ?? {} })
+		})
+	})
+}
 
-	const options = new index.Options()
-	options.token = token
+function removeTempFiles(files: ParsedForm["files"]) {
+	for (const list of Object.values(files)) {
+		for (const file of list ?? []) fs.unlink(file.path, () => {})
+	}
+}
 
-	const client = new index.ApiClient(options)
+const handler = nextConnect<NextApiRequest, NextApiResponse>({
+	onError(err, req, res) {
+		console.error("[power-fields] image upload failed", err)
+		res.status(500).json({ success: 0, error: "The image could not be saved." })
+	}
+})
 
-	//parse the image from the request
-	const image = req.files.image[0]
-
-	//get the dimensions of the image
-	const size = sizeOf(image.path)
-
-	//get the contents of the image
-	const fileContent = fs.createReadStream(image.path)
-
-	//build a unique filename with a timestamp
-	const fileName = getNewFileName(image.originalFilename)
-
-	const form = new FormData()
-	form.append("files", fileContent, fileName)
+/**
+ * Saves an uploaded image into the instance's media.
+ *
+ * The editor's Management API token and the instance guid come in the
+ * Authorization and X-Agility-Guid headers, so they can be checked before the
+ * body (the file) is read at all.
+ */
+handler.post(async (req, res) => {
+	let files: ParsedForm["files"] = {}
 
 	try {
-		const uploadAsset = await client.assetMethods.upload(form as any, assetFolder, guid)
+		const access = await verifyInstanceAccess(credentialsFromRequest(req, { headersOnly: true }))
+
+		const parsed = await parseForm(req)
+		files = parsed.files
+		const assetFolder = mediaFolder(parsed.fields.assetFolder?.[0])
+
+		const image = files.image?.[0]
+		if (!image) throw new AccessError("No image was uploaded.", 400)
+
+		//get the dimensions of the image
+		let size
+		try {
+			size = sizeOf(image.path)
+		} catch {
+			throw new AccessError("The file is not an image.", 400)
+		}
+
+		const options = new index.Options()
+		options.token = access.token
+		options.baseUrl = access.baseUrl
+		const client = new index.ApiClient(options)
+
+		//build a unique filename with a timestamp
+		const fileName = getNewFileName(image.originalFilename)
+
+		const form = new FormData()
+		form.append("files", fs.createReadStream(image.path), fileName)
+
+		const uploadAsset = await client.assetMethods.upload(form as any, assetFolder, access.guid)
 		return res.status(200).json({
 			success: 1,
 			file: {
@@ -67,8 +87,10 @@ handler.post(async (req: NextApiRequestExtended, res: NextApiResponse) => {
 			}
 		})
 	} catch (err) {
-		console.error(err)
-		return res.status(500).json({ error: err })
+		if (err instanceof AccessError) return res.status(err.status).json({ success: 0, error: err.message })
+		throw err
+	} finally {
+		removeTempFiles(files)
 	}
 })
 
