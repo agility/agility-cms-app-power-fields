@@ -83,9 +83,13 @@ const BlockEditor = ({ configuration }: { configuration: any }) => {
 		if (editor.current) return
 
 		const uploadImagePayload = {
-			guid: instance?.guid,
-			token,
 			assetFolder: configuration.assetFolder ?? "/images/block-editor"
+		}
+
+		// The image routes check these before they read the request body.
+		const uploadImageHeaders = {
+			Authorization: `Bearer ${token}`,
+			"X-Agility-Guid": instance?.guid ?? ""
 		}
 
 		const editorJS = new EditorJS({
@@ -113,7 +117,8 @@ const BlockEditor = ({ configuration }: { configuration: any }) => {
 							byFile: "/api/image/uploadByFile",
 							byUrl: "/api/image/fetchByUrl"
 						},
-						additionalRequestData: { ...uploadImagePayload }
+						additionalRequestData: { ...uploadImagePayload },
+						additionalRequestHeaders: { ...uploadImageHeaders }
 					}
 				},
 				raw: Raw,
